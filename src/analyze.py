@@ -125,7 +125,10 @@ def main():
                 p = problems[t]
                 tests = tester_tests(r, p["entry_point"])
                 ref = p["prompt"] + p["canonical_solution"]
-                res, _ = run_agent_tests(p, ref, tests) if tests else ([], "")
+                res, crash = run_agent_tests(p, ref, tests) if tests else ([], "")
+                if crash:
+                    # One slow or crashing test sinks the whole run; judge each test on its own
+                    res = [run_agent_tests(p, ref, [x])[0][0] for x in tests]
                 bad = {x["test"] for x in res if not x["passed"]}
                 n_tests += len(tests)
                 n_bad += len(bad)
@@ -196,11 +199,15 @@ def main():
 
     # ---------------------------------------------------------------- figure 2: cost vs accuracy
     fig, ax = plt.subplots(figsize=(6.4, 3.4))
-    for i, r in enumerate(sorted(rows, key=lambda r: r["total_tokens"])):
+    # Hand-placed labels (offset in points, alignment) so no label sits next to the wrong dot
+    place = {"single": (0, 9, "center"), "self_refine": (0, -15, "center"), "team_clean_tests": (0, 9, "center"),
+             "team_no_plan": (0, 9, "center"), "coder_tester": (-9, -4, "right"), "team": (0, 9, "center"),
+             "team_v1": (-9, -4, "right")}
+    for r in rows:
         ax.scatter(r["total_tokens"], 100 * r["pass@1"], s=60, color=BLUE, edgecolor="white", linewidth=2, zorder=3)
-        dy = 9 if i % 2 == 0 else -14  # alternate above/below so neighbours don't collide
-        ax.annotate(r["label"], (r["total_tokens"], 100 * r["pass@1"]), xytext=(0, dy),
-                    textcoords="offset points", ha="center", fontsize=9, color=TEXT)
+        dx, dy, ha = place.get(r["system"], (6, 4, "left"))
+        ax.annotate(r["label"], (r["total_tokens"], 100 * r["pass@1"]), xytext=(dx, dy),
+                    textcoords="offset points", ha=ha, fontsize=9, color=TEXT)
     ax.set_xlabel("Average tokens per problem, prompt + output (log scale)")
     ax.set_ylabel("pass@1 (%)")
     ax.grid(True, color=GRID)

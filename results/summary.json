@@ -95,12 +95,29 @@
       "draft_pass": 0.7987804878048781,
       "fixed": 1,
       "broken": 2
+    },
+    {
+      "system": "team_clean_tests",
+      "label": "Team, wrong tests removed*",
+      "pass@1": 0.8414634146341463,
+      "solved": 138,
+      "calls": 2.3780487804878048,
+      "out_tokens": 462.6646341463415,
+      "total_tokens": 1089.719512195122,
+      "llm_seconds": 38.91158536585366,
+      "llm_errors": 1,
+      "wins_vs_single": 2,
+      "losses_vs_single": 0,
+      "p_mcnemar": 0.5,
+      "draft_pass": 0.8292682926829268,
+      "fixed": 2,
+      "broken": 0
     }
   ],
   "testing": {
     "coder_tester": {
       "tests_per_problem": 9.353658536585366,
-      "wrong_test_rate": 0.21447196870925683,
+      "wrong_test_rate": 0.20795306388526727,
       "problems_with_a_wrong_test": 106,
       "debugger_rejections": 0,
       "rejections_that_were_right": 0,
@@ -109,28 +126,28 @@
     },
     "team_v1": {
       "tests_per_problem": 9.390243902439025,
-      "wrong_test_rate": 0.21428571428571427,
+      "wrong_test_rate": 0.2077922077922078,
       "problems_with_a_wrong_test": 106,
       "debugger_rejections": 780,
-      "rejections_that_were_right": 600,
+      "rejections_that_were_right": 597,
       "agent_tests_passed_but_hidden_failed": 7,
       "avg_debug_rounds": 1.701219512195122
     },
     "team_no_plan": {
       "tests_per_problem": 9.390243902439025,
-      "wrong_test_rate": 0.21428571428571427,
+      "wrong_test_rate": 0.2077922077922078,
       "problems_with_a_wrong_test": 106,
       "debugger_rejections": 321,
-      "rejections_that_were_right": 265,
+      "rejections_that_were_right": 261,
       "agent_tests_passed_but_hidden_failed": 22,
       "avg_debug_rounds": 0.9512195121951219
     },
     "team": {
       "tests_per_problem": 9.353658536585366,
-      "wrong_test_rate": 0.21447196870925683,
+      "wrong_test_rate": 0.20795306388526727,
       "problems_with_a_wrong_test": 106,
       "debugger_rejections": 345,
-      "rejections_that_were_right": 257,
+      "rejections_that_were_right": 256,
       "agent_tests_passed_but_hidden_failed": 27,
       "avg_debug_rounds": 0.9695121951219512
     }
