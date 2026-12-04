@@ -154,6 +154,18 @@ def _team(problem, usage, log, use_planner):
     return _test_loop(problem, code, tests, usage, log, fixer="debugger", allow_disputes=True)
 
 
+def team_clean_tests(problem, usage, log):
+    """Upper-bound analysis, NOT a fair system: the tester's tests that fail on HumanEval's
+    reference solution are removed before the loop, as if the tester never made mistakes.
+    Same agents as team_no_plan otherwise."""
+    code = extract_code(chat(CODER_SYS, spec(problem), usage, "coder", log=log))
+    tests = parse_tests(chat(TESTER_SYS, spec(problem), usage, "tester", log=log), problem["entry_point"])
+    ref = problem["prompt"] + problem["canonical_solution"]
+    results, _ = run_agent_tests(problem, ref, tests)
+    tests = [r["test"] for r in results if r["passed"]]
+    return _test_loop(problem, code, tests, usage, log, fixer="debugger", allow_disputes=False)
+
+
 def team(problem, usage, log):
     return _team(problem, usage, log, use_planner=True)
 
@@ -168,4 +180,5 @@ SYSTEMS = {
     "coder_tester": coder_tester,
     "team": team,
     "team_no_plan": team_no_plan,
+    "team_clean_tests": team_clean_tests,
 }

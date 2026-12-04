@@ -19,7 +19,7 @@ from run import ROOT, load_problems  # noqa: E402
 from sandbox import hidden_test, run_agent_tests  # noqa: E402
 from systems import parse_tests  # noqa: E402
 
-ORDER = ["single", "self_refine", "coder_tester", "team_v1", "team_no_plan", "team"]
+ORDER = ["single", "self_refine", "coder_tester", "team_v1", "team_no_plan", "team", "team_clean_tests"]
 LABEL = {
     "single": "Single agent",
     "self_refine": "Self-refine (1 agent)",
@@ -27,6 +27,7 @@ LABEL = {
     "team_v1": "Team v1 (rejection bug)",
     "team_no_plan": "Team, no planner",
     "team": "Full team",
+    "team_clean_tests": "Team, wrong tests removed*",
 }
 RESULTS = os.environ.get("RESULTS_DIR", os.path.join(ROOT, "results"))
 FIGURES = os.environ.get("FIGURES_DIR", os.path.join(ROOT, "figures"))
