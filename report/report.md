@@ -111,19 +111,19 @@ The code is about 780 lines of Python with no dependencies besides the standard 
 
 Table: Results on all 164 HumanEval problems. Calls and tokens are averages per problem; tokens count prompt plus output. *Uses the reference solution, so it is an upper bound and not a real system.
 
-![pass@1 for each system.](../figures/pass_at_1.png){width=68%}
+![pass@1 for each system.](../figures/pass_at_1.png){width=62%}
 
 The main result is that **none of the real multi-agent systems beat the single agent.** The single agent solved 136 of 164 problems. The best team (no planner) solved 131, and the full team solved 130 while using about 4 LLM calls and almost 9 times as many tokens. None of the differences are statistically significant (every McNemar p is above 0.09), so the fair way to say it is that the teams did not help and probably hurt a little.
 
 Self-refine did exactly as well as the single agent, and that was not by chance. The reviewer replied "LGTM" on **all 164 problems**, so it never changed a single line. When the same small model checks its own code without running it, it just agrees with itself.
 
-![Accuracy against cost. More tokens did not buy more correct answers.](../figures/cost_vs_accuracy.png){width=68%}
+![Accuracy against cost. More tokens did not buy more correct answers.](../figures/cost_vs_accuracy.png){width=62%}
 
 ## 3.3 Where the wins and losses come from
 
 Because all systems share the same first draft (except the full team), I can split each system's result into "what the first draft got" and "what the later agents changed".
 
-![For each system, how many wrong first drafts the later agents fixed, and how many correct first drafts they broke.](../figures/fixed_vs_broken.png){width=68%}
+![For each system, how many wrong first drafts the later agents fixed, and how many correct first drafts they broke.](../figures/fixed_vs_broken.png){width=62%}
 
 | System | First draft pass@1 | Final pass@1 | Wrong drafts fixed | Correct drafts broken |
 |---|---|---|---|---|
