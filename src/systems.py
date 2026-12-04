@@ -122,8 +122,10 @@ def _test_loop(problem, code, tests, usage, log, fixer, allow_disputes):
         else:
             reply = chat(CODER_SYS, msg + "\n\nFix the function.", usage, "coder", log=log)
         if allow_disputes:
-            wrong = {w.strip() for w in re.findall(r"WRONG TEST:\s*`?(assert[^`\n]*)`?", reply)}
-            kept = [t for t in tests if t.strip() not in wrong]
+            # The debugger usually copies the line as shown, including the "# got ..." comment,
+            # so match on the test text as a prefix instead of an exact string.
+            wrong = [w.strip() for w in re.findall(r"WRONG TEST:\s*`?(assert[^`\n]*)`?", reply)]
+            kept = [t for t in tests if not any(w.startswith(t.strip()) for w in wrong)]
             # Never let the debugger throw away every test at once
             if kept:
                 info["tests_rejected"] += len(tests) - len(kept)

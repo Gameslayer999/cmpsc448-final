@@ -19,11 +19,12 @@ from run import ROOT, load_problems  # noqa: E402
 from sandbox import hidden_test, run_agent_tests  # noqa: E402
 from systems import parse_tests  # noqa: E402
 
-ORDER = ["single", "self_refine", "coder_tester", "team_no_plan", "team"]
+ORDER = ["single", "self_refine", "coder_tester", "team_v1", "team_no_plan", "team"]
 LABEL = {
     "single": "Single agent",
     "self_refine": "Self-refine (1 agent)",
     "coder_tester": "Coder + tester",
+    "team_v1": "Team v1 (rejection bug)",
     "team_no_plan": "Team, no planner",
     "team": "Full team",
 }
@@ -115,7 +116,7 @@ def main():
         rows.append(row)
 
         # Tester quality: run the tester's asserts against the reference solution
-        if s in ("coder_tester", "team", "team_no_plan"):
+        if s in ("coder_tester", "team", "team_no_plan", "team_v1"):
             n_tests = n_bad = probs_with_bad = 0
             rej_total = rej_correct = 0
             false_ok = 0
@@ -134,9 +135,10 @@ def main():
                         for line in turn["output"].splitlines():
                             if "WRONG TEST:" in line:
                                 tl = line.split("WRONG TEST:", 1)[1].strip().strip("`").strip()
-                                if tl in tests:
+                                match = [t for t in tests if tl.startswith(t.strip())]
+                                if match:
                                     rej_total += 1
-                                    rej_correct += tl in bad
+                                    rej_correct += match[0] in bad
                 false_ok += bool(r.get("agent_tests_pass")) and not r["passed"]
             extra[s] = {
                 "tests_per_problem": n_tests / n,
