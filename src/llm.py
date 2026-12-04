@@ -31,7 +31,7 @@ class Usage:
         }
 
 
-def chat(system, user, usage, role, temperature=0.0, max_tokens=768, log=None):
+def chat(system, user, usage, role, temperature=0.0, max_tokens=1024, log=None):
     """One LLM call. `role` is the agent name, used for counting and logging."""
     body = {
         "model": MODEL,
@@ -83,8 +83,28 @@ def chat(system, user, usage, role, temperature=0.0, max_tokens=768, log=None):
 
 
 def extract_code(text):
-    """Pull the Python code out of a reply: the longest ```python block, else the raw text."""
-    blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, flags=re.S)
+    """Pull the Python code out of a reply.
+
+    Takes the longest closed ```python block. If the reply was cut off before the closing
+    fence (output token cap), takes everything after the opening fence. Only falls back
+    to the raw text when there is no fence at all.
+    """
+    blocks = re.findall(r"```(?:python|py)?[ \t]*\n(.*?)```", text, flags=re.S)
     if blocks:
         return max(blocks, key=len).strip()
+    m = re.search(r"```(?:python|py)?[ \t]*\n(.*)$", text, flags=re.S)
+    if m:
+        return _drop_broken_tail(m.group(1)).strip()
     return text.strip()
+
+
+def _drop_broken_tail(code):
+    """Truncated code: drop trailing lines until it compiles (keeps the complete part)."""
+    lines = code.rstrip().splitlines()
+    while lines:
+        try:
+            compile("\n".join(lines), "<reply>", "exec")
+            return "\n".join(lines)
+        except SyntaxError:
+            lines.pop()
+    return code
